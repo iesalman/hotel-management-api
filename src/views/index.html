@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Management API</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .card {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      color: #0f172a;
+      margin-top: 0;
+    }
+    code {
+      background: #e2e8f0;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🏨 Hotel MVC Application</h1>
+    <p>The Express MVC server is up and running!</p>
+    <h3>Available Endpoints:</h3>
+    <ul>
+      <li><a href="/api/hotels" target="_blank">GET /api/hotels</a> - List all hotels</li>
+      <li><code>GET /api/hotels/:id</code> - Get hotel by ID</li>
+      <li><code>POST /api/hotels</code> - Create a new hotel</li>
+      <li><code>PUT /api/hotels/:id</code> - Update a hotel</li>
+      <li><code>DELETE /api/hotels/:id</code> - Delete a hotel</li>
+    </ul>
+  </div>
+</body>
+</html>
+

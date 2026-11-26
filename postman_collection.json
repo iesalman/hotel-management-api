@@ -1,0 +1,616 @@
+{
+  "info": {
+    "_postman_id": "c6239167-7b89-4a41-b07a-e45f9e8a76d1",
+    "name": "Hotel Management Dashboard API",
+    "description": "Production-ready Postman Collection covering all endpoints of the Hotel Management RESTful API backend (Rooms, Bookings, Dashboard Analytics).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "roomId",
+      "value": "6ad7d211ff551c123fc234b1",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "6ad7d211ff551c123fc23528",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Welcome",
+      "item": [
+        {
+          "name": "Healthcheck / API Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Returns API metadata and documentation links."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Success flag is true\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Rooms Module",
+      "item": [
+        {
+          "name": "Get All Rooms (Paginated & Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms?page=1&limit=10&type=STANDARD&isUnderMaintenance=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "type", "value": "STANDARD" },
+                { "key": "isUnderMaintenance", "value": "false" },
+                { "key": "search", "value": "101", "disabled": true }
+              ]
+            },
+            "description": "Lists all 100 hotel rooms with support for pagination, search by room number, and filters."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0) {",
+                  "    pm.collectionVariables.set(\"roomId\", jsonData.data[0]._id);",
+                  "    console.log(\"Saved roomId variable:\", jsonData.data[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Available Rooms (GET - Query Params)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms/available?startDate=2027-02-01&endDate=2027-02-05&type=STANDARD",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms", "available"],
+              "query": [
+                { "key": "startDate", "value": "2027-02-01" },
+                { "key": "endDate", "value": "2027-02-05" },
+                { "key": "type", "value": "STANDARD", "disabled": false }
+              ]
+            },
+            "description": "Queries available unbooked and non-maintenance rooms for dates using query parameters."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check Available Rooms for New Booking (POST - Body JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-05\",\n  \"type\": \"STANDARD\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms/available",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms", "available"]
+            },
+            "description": "Takes startDate and endDate in JSON body and returns all available rooms with computed totalNights and totalPrice estimates for a new booking."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Returns available rooms array\", function () {",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "if (jsonData.data && jsonData.data.length > 0) {",
+                  "    pm.collectionVariables.set(\"roomId\", jsonData.data[0]._id);",
+                  "    console.log(\"Auto-selected available roomId for booking:\", jsonData.data[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Room by ID (with Occupancy Status)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms", "{{roomId}}"]
+            },
+            "description": "Returns room details and current active booking status today (AVAILABLE, OCCUPIED, RESERVED_TODAY, MAINTENANCE)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomNumber\": 205,\n  \"price\": 135,\n  \"type\": \"DELUXE\",\n  \"isUnderMaintenance\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms"]
+            },
+            "description": "Adds a new room with strictly unique room number checking."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Room Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 145,\n  \"type\": \"DELUXE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms", "{{roomId}}"]
+            },
+            "description": "Updates room pricing or type."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Room Maintenance Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isUnderMaintenance\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}/maintenance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "rooms", "{{roomId}}", "maintenance"]
+            },
+            "description": "Toggles room maintenance flag. Rejects action if room currently has a guest checked in today."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Bookings Module",
+      "item": [
+        {
+          "name": "Find Available Rooms for Booking (POST /available-rooms)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2027-03-01\",\n  \"endDate\": \"2027-03-05\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/available-rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "available-rooms"]
+            },
+            "description": "Takes startDate and endDate for a new booking and returns all available rooms with computed totalNights and totalPrice estimates."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0) {",
+                  "    pm.collectionVariables.set(\"roomId\", jsonData.data[0]._id);",
+                  "    console.log(\"Auto-selected available roomId for new booking:\", jsonData.data[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Bookings (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings?page=1&limit=10&status=CONFIRMED",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "CONFIRMED", "disabled": false },
+                { "key": "paymentStatus", "value": "PAID", "disabled": true },
+                { "key": "roomNumber", "value": "101", "disabled": true },
+                { "key": "clientPhone", "value": "555", "disabled": true }
+              ]
+            },
+            "description": "Lists reservations populated with room details."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0) {",
+                  "    pm.collectionVariables.set(\"bookingId\", jsonData.data[0]._id);",
+                  "    console.log(\"Saved bookingId variable:\", jsonData.data[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Booking by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}"]
+            },
+            "description": "Returns full booking profile populated with room details."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create New Reservation (Atomic & Computed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"clientName\": \"Alexander Wright\",\n  \"clientPhone\": \"+1-555-7788\",\n  \"startDate\": \"2027-04-10\",\n  \"endDate\": \"2027-04-14\",\n  \"paidAmount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings"]
+            },
+            "description": "Creates booking with atomic mutex lock, calculates nights/prices server-side, checks maintenance status, and blocks date overlap."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set(\"bookingId\", jsonData.data._id);",
+                  "    console.log(\"Updated bookingId variable to newly created:\", jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Booking Info / Dates",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Alexander Wright Jr.\",\n  \"clientPhone\": \"+1-555-7799\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}"]
+            },
+            "description": "Updates client details or dates (re-validating room overlap)."
+          },
+          "response": []
+        },
+        {
+          "name": "Register Incremental Payment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}", "payment"]
+            },
+            "description": "Registers an incremental payment, recalculates remaining amount, and auto-syncs paymentStatus."
+          },
+          "response": []
+        },
+        {
+          "name": "Check-in Guest",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}", "check-in"]
+            },
+            "description": "Transitions status from CONFIRMED to CHECKED_IN."
+          },
+          "response": []
+        },
+        {
+          "name": "Check-out Guest",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/check-out",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}", "check-out"]
+            },
+            "description": "Transitions status from CHECKED_IN to CHECKED_OUT."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "bookings", "{{bookingId}}", "cancel"]
+            },
+            "description": "Cancels reservation and instantly frees room dates for new bookings."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Dashboard Analytics Module",
+      "item": [
+        {
+          "name": "Dashboard Overview (Today)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "overview"]
+            },
+            "description": "Returns high-level operational metrics for today: total rooms (100), occupied rooms today, available rooms today, rooms under maintenance, today expected check-ins, today expected check-outs."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Total rooms is 100\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.totalRooms).to.eql(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard Financial Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/financial-summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "financial-summary"]
+            },
+            "description": "Returns total expected revenue, collected revenue, outstanding balances, and payment status breakdown."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard Occupancy Rate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/occupancy-rate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "occupancy-rate"]
+            },
+            "description": "Returns real-time occupancy percentage calculated as (occupiedRooms / totalActiveRooms) * 100."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Contains formatted occupancy percentage\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.formattedRate).to.include(\"%\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
